@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;">
+  <title>邦布屏保 · 设置</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">邦布屏保</span>
+      <span class="brand-ver" id="version">v1.0.0</span>
+    </div>
+    <div class="titlebar-actions">
+      <button class="ghost-btn" id="previewBtn" type="button">立即预览</button>
+      <button class="icon-btn" id="closeBtn" type="button" aria-label="关闭">✕</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="card">
+      <h2>启动方式</h2>
+      <div class="row">
+        <div class="row-label">
+          <span>空闲多久后启动屏保</span>
+          <small>任意鼠标键盘动作都会唤醒</small>
+        </div>
+        <div class="row-control slider-wrap">
+          <input type="range" id="idleRange" min="1" max="30" step="1" value="5">
+          <span class="slider-value" id="idleValue">5 分钟</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-label">
+          <span>只在主屏显示</span>
+          <small>关闭后每个显示器都会铺满</small>
+        </div>
+        <label class="switch"><input type="checkbox" id="primaryOnly"><span class="track"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-label">
+          <span>空闲自动启动</span>
+          <small>关闭后只能用热键或托盘呼出</small>
+        </div>
+        <label class="switch"><input type="checkbox" id="autoStart"><span class="track"></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>显示内容</h2>
+      <div class="grid2">
+        <label class="check-line">
+          <input type="checkbox" id="showWeather">
+          <span>天气</span>
+          <small>Open-Meteo，无需 API key</small>
+        </label>
+        <label class="check-line">
+          <input type="checkbox" id="showSchedule">
+          <span>今日日程</span>
+          <small>预约按时间排序</small>
+        </label>
+        <label class="check-line">
+          <input type="checkbox" id="showTasks">
+          <span>今日待办</span>
+          <small>四象限配色</small>
+        </label>
+        <label class="check-line">
+          <input type="checkbox" id="showHabits">
+          <span>习惯打卡</span>
+          <small>当天的完成情况</small>
+        </label>
+        <label class="check-line">
+          <input type="checkbox" id="showSeconds">
+          <span>显示秒</span>
+          <small>大钟后面的小秒数</small>
+        </label>
+        <label class="check-line">
+          <input type="checkbox" id="reduceMotion">
+          <span>减少动画</span>
+          <small>邦布只轻轻呼吸</small>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>天气城市</h2>
+      <div class="row">
+        <div class="row-label">
+          <span>城市</span>
+          <small id="cityNote">天气来自 Open-Meteo</small>
+        </div>
+        <div class="row-control">
+          <select id="citySelect"></select>
+        </div>
+      </div>
+      <div class="row custom-city" id="customCity" hidden>
+        <div class="row-label">
+          <span>自定义坐标</span>
+          <small>纬度 / 经度，小数保留三位就够</small>
+        </div>
+        <div class="row-control coords">
+          <input type="number" id="cityLat" step="0.001" min="-89" max="89" placeholder="纬度">
+          <input type="number" id="cityLon" step="0.001" min="-179" max="179" placeholder="经度">
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-label">
+          <span>天气测试</span>
+          <small id="weatherNote">—</small>
+        </div>
+        <div class="row-control">
+          <button class="ghost-btn" id="weatherTestBtn" type="button">立即获取</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Windows 屏保</h2>
+      <div class="row">
+        <div class="row-label">
+          <span>注册为系统屏保</span>
+          <small id="scrNote">把邦布屏保挂到 Windows 的屏保设置里</small>
+        </div>
+        <div class="row-control">
+          <button class="primary-btn" id="scrBtn" type="button">设为系统屏保</button>
+        </div>
+      </div>
+      <p class="hint-line" id="scrHint">Windows 会在屏保设置里显示它；待机到时间自动播放，动一下鼠标就退出。</p>
+    </section>
+
+    <section class="card">
+      <h2>数据</h2>
+      <div class="row">
+        <div class="row-label">
+          <span>日程来源</span>
+          <small id="todoPath">%APPDATA%\FuguangTodo\data.json</small>
+        </div>
+        <div class="row-control">
+          <button class="ghost-btn" id="openTodoBtn" type="button">打开目录</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-label">
+          <span>设置与缓存</span>
+          <small id="dataPath">%APPDATA%\FuguangScreensaver</small>
+        </div>
+        <div class="row-control">
+          <button class="ghost-btn" id="openDataBtn" type="button">打开目录</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-label">
+          <span>开机自启</span>
+          <small>登录后驻留托盘，不弹窗</small>
+        </div>
+        <label class="switch"><input type="checkbox" id="startAtLogin"><span class="track"></span></label>
+      </div>
+    </section>
+
+    <section class="card about">
+      <h2>关于</h2>
+      <p>邦布屏保 v<span id="aboutVersion">1.0.0</span> · MIT · 原创矢量邦布，未使用任何游戏素材。</p>
+      <p class="muted">日程只读取浮光待办的数据文件，不会修改它；天气请求只带坐标，不上传任何个人信息。</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+﻿node_modules/
+release/
+.npm-cache/
+.electron-zip/
+.capture-data/
+.capture-todo/
+.verify/
+debug.log
+cap.log
+el.log
+out.txt
+err.txt
+*.tmp
+test/.tmp-*
+
+# Local editor / OS noise
+.DS_Store
+Thumbs.db
+pack.log
+
+# test/main.test.js drives src/main.js against this fake electron module
+!test/mocks/node_modules/

@@ -1,0 +1,188 @@
+'use strict';
+
+/**
+ * Builds the portable Windows folder without electron-packager.
+ *
+ * electron-packager normally does three things: copy the Electron runtime,
+ * put the app into resources/app, then patch the exe icon/version with resedit.
+ * Here we do the same by hand because this machine's sandbox cannot spawn the
+ * packager's helper processes. resedit is pure JavaScript, so it still works.
+ *
+ * Usage:
+ *   node tools/pack-portable.js --out "D:\...\邦布屏保" --dist "<electron dist folder>"
+ */
+
+const fs = require('fs');
+const path = require('path');
+const { createRequire } = require('module');
+
+const ROOT = path.join(__dirname, '..');
+const APP_FILES = ['package.json', 'LICENSE', 'src', 'assets'];
+const PRODUCT_NAME = '邦布屏保';
+const EXE_NAME = 'FuguangScreensaver';
+
+function parseArgs(argv) {
+  const args = {};
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index];
+    if (token.startsWith('--')) {
+      const key = token.slice(2);
+      const value = argv[index + 1] && !argv[index + 1].startsWith('--') ? argv[index + 1] : 'true';
+      args[key] = value;
+      if (value !== 'true') index += 1;
+    }
+  }
+  return args;
+}
+
+const args = parseArgs(process.argv.slice(2));
+const outDir = path.resolve(args.out || path.join(ROOT, '..', PRODUCT_NAME));
+const distDir = path.resolve(args.dist || path.join(ROOT, '..', 'fuguang-todo', 'node_modules', 'electron', 'dist'));
+const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+
+if (!fs.existsSync(path.join(distDir, 'electron.exe'))) {
+  console.error(`找不到 Electron 运行时：${distDir}`);
+  process.exit(1);
+}
+
+console.log(`packing ${PRODUCT_NAME} ${version}`);
+console.log(`  from ${distDir}`);
+console.log(`  to   ${outDir}`);
+
+// 1. clean destination
+fs.rmSync(outDir, { recursive: true, force: true });
+fs.mkdirSync(outDir, { recursive: true });
+
+// 2. copy the runtime
+for (const entry of fs.readdirSync(distDir)) {
+  fs.cpSync(path.join(distDir, entry), path.join(outDir, entry), { recursive: true });
+}
+
+// 3. rename the executable and drop the default app
+const fromExe = path.join(outDir, 'electron.exe');
+const toExe = path.join(outDir, `${EXE_NAME}.exe`);
+if (fs.existsSync(fromExe)) fs.renameSync(fromExe, toExe);
+fs.rmSync(path.join(outDir, 'resources', 'default_app.asar'), { force: true });
+
+// 4. the app itself
+const appDir = path.join(outDir, 'resources', 'app');
+fs.mkdirSync(appDir, { recursive: true });
+for (const entry of APP_FILES) {
+  const source = path.join(ROOT, entry);
+  if (!fs.existsSync(source)) {
+    console.error(`缺少打包文件：${entry}`);
+    process.exit(1);
+  }
+  fs.cpSync(source, path.join(appDir, entry), { recursive: true });
+}
+
+// 5. icon + version strings (resedit is pure JS, loaded through its async CJS shim)
+async function patchExe() {
+  try {
+    const requireFromTodo = createRequire(path.join(ROOT, '..', 'fuguang-todo', 'package.json'));
+    const ResEdit = await requireFromTodo('resedit/cjs').load();
+    const exeBuffer = fs.readFileSync(toExe);
+    const executable = ResEdit.NtExecutable.from(exeBuffer, { ignoreCert: true });
+    const resource = ResEdit.NtExecutableResource.from(executable);
+
+    // drop Electron's own version block (RT_VERSION = 16) so Explorer shows ours
+    for (let index = resource.entries.length - 1; index >= 0; index -= 1) {
+      if (resource.entries[index].type === 16) resource.entries.splice(index, 1);
+    }
+
+    const icoPath = path.join(ROOT, 'assets', 'icon.ico');
+    if (fs.existsSync(icoPath)) {
+      const iconFile = ResEdit.Data.IconFile.from(fs.readFileSync(icoPath));
+      ResEdit.Resource.IconGroupEntry.replaceIconsForResource(
+        resource.entries,
+        1,
+        1033,
+        iconFile.icons.map((icon) => icon.data),
+      );
+    }
+
+    const [major, minor, patch] = version.split('.').map((value) => Number(value) || 0);
+    const versionInfo = ResEdit.Resource.VersionInfo.createEmpty();
+    versionInfo.setFileVersion(major, minor, patch, 0);
+    versionInfo.setProductVersion(major, minor, patch, 0);
+    versionInfo.setStringValues({ lang: 1033, codepage: 1200 }, {
+      ProductName: PRODUCT_NAME,
+      FileDescription: `${PRODUCT_NAME} · Bangboo Screensaver`,
+      CompanyName: 'Luckwolfwangwangzbs',
+      LegalCopyright: 'MIT License',
+      OriginalFilename: `${EXE_NAME}.exe`,
+      InternalName: EXE_NAME,
+      FileVersion: version,
+      ProductVersion: version,
+    });
+    versionInfo.outputToResourceEntries(resource.entries);
+    resource.outputResource(executable);
+    fs.writeFileSync(toExe, Buffer.from(executable.generate()));
+    console.log('  icon + version info patched');
+  } catch (error) {
+    console.warn('  skipped icon/version patch:', error.message);
+  }
+}
+
+// 6. readme for the portable folder + sanity checks, after the async patch
+async function finish() {
+  await patchExe();
+
+const guide = `邦布屏保 v${version} · 使用说明
+========================
+
+启动
+  双击本文件夹里的 ${EXE_NAME}.exe。
+  第一次运行会直接预览一次屏保，动一下鼠标就退出，之后缩在右下角托盘里。
+  托盘单击 = 立即预览屏保；Ctrl + Alt + B 也可以。
+
+设置
+  右键托盘图标 →「设置…」。
+  可以改：空闲多久启动（默认 5 分钟）、只在主屏显示、天气城市、显示哪些内容、
+  是否显示秒、减少动画、开机自启、是否注册成 Windows 系统屏保。
+
+日程从哪来
+  只读取「浮光待办」的数据文件：
+    %APPDATA%\\FuguangTodo\\data.json
+  不会修改它；没装浮光待办时，右侧会提示"没有读到浮光待办的数据"。
+
+天气
+  Open-Meteo（免费、无需 key），默认北京·中关村。
+  断网时显示上一次的缓存值，并标注"离线缓存"。
+
+关于"锁屏"
+  Windows 的登录/锁屏界面（Win + L 之后那层）不允许第三方程序覆盖，
+  所以本程序做的是"待机后全屏覆盖"，体验和屏保一致；也可以注册为系统屏保，
+  交给 Windows 自己调用。
+
+数据与缓存
+  %APPDATA%\\FuguangScreensaver\\settings.json      设置
+  %APPDATA%\\FuguangScreensaver\\weather-cache.json 天气缓存
+  %APPDATA%\\FuguangScreensaver\\app.log             运行日志
+
+注意
+  未签名 exe 可能触发 SmartScreen：点「更多信息 → 仍要运行」。
+  便携版必须保留 resources 文件夹，不能只复制 exe。
+`;
+fs.writeFileSync(path.join(outDir, '使用说明.txt'), guide, 'utf8');
+
+// 7. sanity check
+const required = [
+  path.join(outDir, `${EXE_NAME}.exe`),
+  path.join(outDir, 'resources', 'app', 'src', 'main.js'),
+  path.join(outDir, 'resources', 'app', 'assets', 'icon.ico'),
+  path.join(outDir, 'resources', 'app', 'src', 'renderer', 'index.html'),
+];
+for (const file of required) {
+  if (!fs.existsSync(file)) {
+    console.error(`打包结果缺少：${file}`);
+    process.exit(1);
+  }
+}
+console.log('portable folder ready');
+}
+
+finish().catch((error) => {
+  console.error(error && error.stack ? error.stack : error);
+  process.exit(1);
+});
