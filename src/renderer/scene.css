@@ -331,7 +331,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   Mascot
+   Mascots: 飚速布 (racer) + 鲨牙布 (shark), both jelly-squishy
    -------------------------------------------------------------------------- */
 .mascot-stage {
   position: relative;
@@ -340,13 +340,13 @@ body {
   align-items: center;
   justify-content: center;
   height: 100%;
-  padding-top: 2vmin;
+  padding-top: 1vmin;
 }
 
 .mascot-stage::before {
   content: "";
   position: absolute;
-  width: 52vmin;
+  width: 56vmin;
   height: 52vmin;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(126, 216, 255, 0.16), rgba(70, 255, 208, 0.07) 55%, transparent 78%);
@@ -356,8 +356,8 @@ body {
 
 .floor-glow {
   position: absolute;
-  bottom: 12%;
-  width: 46vmin;
+  bottom: 10%;
+  width: 50vmin;
   height: 7vmin;
   background: radial-gradient(closest-side, rgba(70, 255, 208, 0.2), transparent 72%);
   filter: blur(10px);
@@ -369,129 +369,183 @@ body {
   50% { opacity: 1; transform: scaleX(1.06); }
 }
 
-.bangboo {
+.bb-pair {
   position: relative;
-  width: clamp(180px, 29vmin, 380px);
-  filter: drop-shadow(0 4vmin 6vmin rgba(0, 0, 0, 0.35));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.6vmin;
+  padding-bottom: 2.4vmin;
 }
 
-.bb {
+.bangboo {
+  position: relative;
+  filter: drop-shadow(0 3.4vmin 5vmin rgba(0, 0, 0, 0.34));
+}
+
+.bangboo-racer {
+  width: clamp(170px, 26vmin, 342px);
+  z-index: 2;
+}
+
+.bangboo-shark {
+  width: clamp(118px, 17.5vmin, 232px);
+  margin-left: -2.2vmin;
+  margin-bottom: 2.2vmin;
+  z-index: 1;
+  transform: rotate(-4deg);
+  transform-origin: 50% 100%;
+}
+
+.bb-svg {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
 }
 
-.bb-float {
-  animation: bob 5.6s ease-in-out infinite;
-  transform-origin: 180px 430px;
-  transform-box: view-box;
+/* the whole body squashes and stretches like jelly */
+.bb-jelly {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: jelly-racer 5.6s cubic-bezier(0.42, 0, 0.5, 1) infinite;
 }
 
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-1.4vmin); }
+.bangboo-shark .bb-jelly {
+  animation-name: jelly-shark;
+  animation-duration: 4.4s;
+  animation-delay: -1.5s;
 }
 
-.bb-antenna {
-  animation: antenna-sway 4.2s ease-in-out infinite;
-  transform-origin: 180px 104px;
-  transform-box: view-box;
+@keyframes jelly-racer {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  5% { transform: translateY(0) scale(1.035, 0.965); }
+  13% { transform: translateY(-14px) scale(0.972, 1.03); }
+  21% { transform: translateY(0) scale(1.045, 0.955); }
+  29% { transform: translateY(0) scale(0.988, 1.012); }
+  36% { transform: translateY(0) scale(1.01, 0.99); }
+  43%, 92% { transform: translateY(0) scale(1.0, 1.0); }
+  96% { transform: translateY(0) scale(1.018, 0.982); }
 }
 
-@keyframes antenna-sway {
-  0%, 100% { transform: rotate(-2.4deg); }
-  50% { transform: rotate(2.4deg); }
+@keyframes jelly-shark {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  7% { transform: translateY(0) scale(1.06, 0.94); }
+  16% { transform: translateY(-11px) scale(0.952, 1.048); }
+  26% { transform: translateY(0) scale(1.05, 0.95); }
+  35% { transform: translateY(0) scale(0.985, 1.015); }
+  48% { transform: translateY(0) scale(1, 1); }
+  56% { transform: translateY(0) scale(1.045, 0.955); }
+  66% { transform: translateY(-8px) scale(0.968, 1.032); }
+  76% { transform: translateY(0) scale(1.04, 0.96); }
+  86%, 96% { transform: translateY(0) scale(1, 1); }
 }
 
-.bb-orb {
-  animation: orb-pulse 2.8s ease-in-out infinite;
-  transform-origin: 180px 52px;
-  transform-box: view-box;
+/* secondary motion: ears, goggles, bandana, tail, mouth */
+.ear {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ear-wobble 5.6s cubic-bezier(0.4, 0, 0.5, 1) infinite;
 }
 
-.bb-orb-halo {
-  animation: orb-pulse 2.8s ease-in-out infinite;
-  transform-origin: 180px 52px;
-  transform-box: view-box;
+.ear-r {
+  animation-delay: -0.22s;
 }
 
-@keyframes orb-pulse {
-  0%, 100% { opacity: 0.55; transform: scale(0.94); }
-  50% { opacity: 1; transform: scale(1.06); }
+@keyframes ear-wobble {
+  0%, 100% { transform: rotate(0deg) scaleY(1); }
+  5% { transform: rotate(2.6deg) scaleY(0.952); }
+  13% { transform: rotate(-3.4deg) scaleY(1.035); }
+  21% { transform: rotate(1.6deg) scaleY(0.98); }
+  30% { transform: rotate(0deg) scaleY(1); }
 }
 
+.goggles {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: goggles-bob 5.6s cubic-bezier(0.42, 0, 0.5, 1) infinite;
+}
+
+@keyframes goggles-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  13% { transform: translateY(-3px) rotate(-1.2deg); }
+  21% { transform: translateY(2px) rotate(0.8deg); }
+  30% { transform: translateY(0) rotate(0deg); }
+}
+
+.bandana {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: bandana-sway 5.6s cubic-bezier(0.42, 0, 0.5, 1) infinite;
+}
+
+@keyframes bandana-sway {
+  0%, 100% { transform: rotate(0deg) skewX(0deg); }
+  13% { transform: rotate(-1.4deg) skewX(1.2deg); }
+  21% { transform: rotate(1deg) skewX(-1deg); }
+  30% { transform: rotate(0deg) skewX(0deg); }
+}
+
+.shark-tail {
+  transform-box: fill-box;
+  transform-origin: 0% 55%;
+  animation: tail-wag 3.2s ease-in-out infinite;
+}
+
+@keyframes tail-wag {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-10deg); }
+}
+
+.shark-mouth {
+  transform-box: fill-box;
+  transform-origin: 50% 62%;
+  animation: mouth-breathe 4.4s ease-in-out infinite;
+}
+
+@keyframes mouth-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.025, 0.98); }
+}
+
+.shark-fin.fin-l {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: fin-wave 4.4s ease-in-out infinite;
+}
+
+.shark-fin.fin-r {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: fin-wave 4.4s ease-in-out infinite reverse;
+}
+
+@keyframes fin-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(6deg); }
+}
+
+/* blinking */
 .eye {
-  transform-origin: center;
-  animation: blink 7.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: blink 6.6s ease-in-out infinite;
 }
 
 .eye-r {
-  animation-delay: 0.06s;
+  animation-delay: 0.08s;
 }
 
 @keyframes blink {
-  0%, 86%, 100% { transform: scaleY(1); }
-  90% { transform: scaleY(0.08); }
-  94% { transform: scaleY(1); }
+  0%, 87%, 100% { transform: scaleY(1); }
+  91% { transform: scaleY(0.08); }
+  95% { transform: scaleY(1); }
 }
 
-.bb-mouth,
-.bb-cheek {
-  transition: opacity 0.6s ease;
-}
-
-.bb-lamp {
-  animation: lamp 3.6s ease-in-out infinite;
-  transform-origin: 180px 326px;
-  transform-box: view-box;
-}
-
-@keyframes lamp {
-  0%, 100% { opacity: 0.7; }
-  50% { opacity: 1; }
-}
-
-.arm-l {
-  animation: arm-l 5.6s ease-in-out infinite;
-  transform-origin: 83px 302px;
-  transform-box: view-box;
-}
-
-.arm-r {
-  animation: arm-r 5.6s ease-in-out infinite;
-  transform-origin: 277px 302px;
-  transform-box: view-box;
-}
-
-@keyframes arm-l {
-  0%, 100% { transform: rotate(1.6deg); }
-  50% { transform: rotate(-2.6deg); }
-}
-
-@keyframes arm-r {
-  0%, 100% { transform: rotate(-1.6deg); }
-  50% { transform: rotate(2.6deg); }
-}
-
-.bb-feet rect {
-  animation: tap 5.6s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.bb-feet rect:last-child {
-  animation-delay: 0.3s;
-}
-
-@keyframes tap {
-  0%, 84%, 100% { transform: translateY(0); }
-  90% { transform: translateY(-2px) rotate(-2deg); }
-  94% { transform: translateY(0); }
-}
-
+/* floating corners for sleepy z's */
 .zzz {
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.9s ease;
 }
 
 .z {
@@ -500,37 +554,53 @@ body {
   transform-origin: center;
 }
 
-.z2 {
-  animation-delay: 1.2s;
-}
-
-.z3 {
-  animation-delay: 2.4s;
-}
+.z2 { animation-delay: 1.2s; }
+.z3 { animation-delay: 2.4s; }
 
 @keyframes z-float {
   0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.7); }
-  30% { opacity: 0.8; }
-  70% { opacity: 0.5; }
-  100% { opacity: 0; transform: translate3d(6px, -26px, 0) scale(1.05); }
+  30% { opacity: 0.85; }
+  70% { opacity: 0.45; }
+  100% { opacity: 0; transform: translate3d(6px, -24px, 0) scale(1.05); }
 }
 
 /* mood: 睡着 */
-body[data-mood="sleepy"] .eye {
-  animation: none;
-  transform: scaleY(0.14);
-}
-
-body[data-mood="sleepy"] .bb-float {
+body[data-mood="sleepy"] .bb-jelly {
   animation-duration: 9s;
 }
 
-body[data-mood="sleepy"] .bb-mouth {
-  opacity: 0.35;
+body[data-mood="sleepy"] .bangboo-shark .bb-jelly {
+  animation-duration: 8s;
 }
 
-body[data-mood="sleepy"] .bb-antenna {
-  animation-duration: 7.5s;
+body[data-mood="sleepy"] .eye {
+  animation: none;
+  transform: scaleY(0.16);
+}
+
+body[data-mood="sleepy"] .ear {
+  animation: none;
+}
+
+body[data-mood="sleepy"] .ear-l {
+  transform: rotate(-8deg);
+}
+
+body[data-mood="sleepy"] .ear-r {
+  transform: rotate(8deg);
+}
+
+body[data-mood="sleepy"] .goggles {
+  animation-duration: 9s;
+}
+
+body[data-mood="sleepy"] .shark-mouth {
+  animation: none;
+  transform: scale(1, 0.9);
+}
+
+body[data-mood="sleepy"] .shark-tail {
+  animation-duration: 7s;
 }
 
 body[data-mood="sleepy"] .zzz {
@@ -538,25 +608,34 @@ body[data-mood="sleepy"] .zzz {
 }
 
 /* mood: 有即将到来的日程 */
-body[data-mood="alert"] .bb-screen,
-body[data-mood="alert"] .bb-eyes {
-  filter: drop-shadow(0 0 2.4vmin rgba(70, 255, 208, 0.65));
+body[data-mood="alert"] .bb-jelly {
+  animation-duration: 3.2s;
 }
 
-body[data-mood="alert"] .bb-orb {
-  animation-duration: 1.1s;
+body[data-mood="alert"] .bangboo-shark .bb-jelly {
+  animation-duration: 2.6s;
 }
 
-body[data-mood="alert"] .bb-orb-halo {
-  animation-duration: 1.1s;
+body[data-mood="alert"] .ear {
+  animation-duration: 2.4s;
 }
 
 body[data-mood="alert"] .eye {
-  animation-duration: 3.6s;
+  animation-duration: 3.4s;
+}
+
+body[data-mood="alert"] .lens-shine {
+  opacity: 1;
+  animation: lens-glint 1.8s ease-in-out infinite;
+}
+
+@keyframes lens-glint {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
 }
 
 body[data-mood="alert"] .floor-glow {
-  background: radial-gradient(closest-side, rgba(255, 196, 107, 0.26), transparent 72%);
+  background: radial-gradient(closest-side, rgba(255, 196, 107, 0.28), transparent 72%);
 }
 
 /* --------------------------------------------------------------------------
@@ -1010,15 +1089,14 @@ body[data-theme="night"] .clock {
    Reduced motion
    -------------------------------------------------------------------------- */
 body[data-reduce-motion="true"] .aurora,
-body[data-reduce-motion="true"] .bb-float,
-body[data-reduce-motion="true"] .bb-antenna,
-body[data-reduce-motion="true"] .bb-orb,
-body[data-reduce-motion="true"] .bb-orb-halo,
+body[data-reduce-motion="true"] .bb-jelly,
+body[data-reduce-motion="true"] .ear,
+body[data-reduce-motion="true"] .goggles,
+body[data-reduce-motion="true"] .bandana,
 body[data-reduce-motion="true"] .eye,
-body[data-reduce-motion="true"] .arm-l,
-body[data-reduce-motion="true"] .arm-r,
-body[data-reduce-motion="true"] .bb-lamp,
-body[data-reduce-motion="true"] .bb-feet rect,
+body[data-reduce-motion="true"] .shark-tail,
+body[data-reduce-motion="true"] .shark-mouth,
+body[data-reduce-motion="true"] .shark-fin,
 body[data-reduce-motion="true"] .floor-glow,
 body[data-reduce-motion="true"] .z,
 body[data-reduce-motion="true"] .stars {
@@ -1028,3 +1106,4 @@ body[data-reduce-motion="true"] .stars {
 body[data-reduce-motion="true"] .stars {
   opacity: 0.4;
 }
+

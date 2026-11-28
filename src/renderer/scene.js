@@ -452,6 +452,18 @@ function bindWake() {
 }
 
 // ---------------------------------------------------------------------------
+// Mascots
+// ---------------------------------------------------------------------------
+function injectMascots() {
+  const data = window.__MASCOTS;
+  if (!data) return;
+  const racer = document.getElementById('bangbooRacer');
+  const shark = document.getElementById('bangbooShark');
+  if (racer && data.racer) racer.innerHTML = data.racer;
+  if (shark && data.shark) shark.innerHTML = data.shark;
+}
+
+// ---------------------------------------------------------------------------
 // Standalone demo (opening index.html directly in a browser)
 // ---------------------------------------------------------------------------
 function pad2(value) {
@@ -474,7 +486,7 @@ function demoState() {
   };
   return {
     now: now.toISOString(),
-    version: '1.0.0',
+    version: '1.1.0',
     todoReadable: true,
     weather: {
       ok: true,
@@ -586,6 +598,7 @@ function boot() {
   state.role = params.get('role') === 'secondary' ? 'secondary' : 'primary';
   document.body.dataset.role = state.role;
 
+  injectMascots();
   setupStars();
   renderClock();
   setInterval(() => {

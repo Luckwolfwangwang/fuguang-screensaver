@@ -47,105 +47,9 @@
     <section class="mascot">
       <div class="mascot-stage">
         <div class="floor-glow"></div>
-        <div class="bangboo">
-          <svg class="bb" viewBox="0 0 360 460" role="img" aria-label="邦布">
-            <defs>
-              <linearGradient id="shellGrad" x1="0" y1="0" x2="0.4" y2="1">
-                <stop offset="0" stop-color="#fbfdff"/>
-                <stop offset="0.52" stop-color="#eef3f9"/>
-                <stop offset="1" stop-color="#c6d2e1"/>
-              </linearGradient>
-              <linearGradient id="torsoGrad" x1="0" y1="0" x2="0.5" y2="1">
-                <stop offset="0" stop-color="#f4f8fd"/>
-                <stop offset="1" stop-color="#c4d0df"/>
-              </linearGradient>
-              <linearGradient id="screenGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#0b2530"/>
-                <stop offset="0.55" stop-color="#071821"/>
-                <stop offset="1" stop-color="#04121a"/>
-              </linearGradient>
-              <linearGradient id="orbGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#d9fff6"/>
-                <stop offset="0.6" stop-color="#5ff0c8"/>
-                <stop offset="1" stop-color="#27b9a0"/>
-              </linearGradient>
-              <radialGradient id="screenGlow" cx="0.5" cy="0.5" r="0.6">
-                <stop offset="0" stop-color="#46ffd0" stop-opacity="0.34"/>
-                <stop offset="1" stop-color="#46ffd0" stop-opacity="0"/>
-              </radialGradient>
-              <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
-                <feGaussianBlur stdDeviation="9" result="blur"/>
-                <feMerge>
-                  <feMergeNode in="blur"/>
-                  <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-              </filter>
-              <filter id="tinyGlow" x="-80%" y="-80%" width="260%" height="260%">
-                <feGaussianBlur stdDeviation="4" result="blur"/>
-                <feMerge>
-                  <feMergeNode in="blur"/>
-                  <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-              </filter>
-              <filter id="floorBlur" x="-40%" y="-40%" width="180%" height="180%">
-                <feGaussianBlur stdDeviation="14"/>
-              </filter>
-            </defs>
-
-            <ellipse class="bb-shadow" cx="180" cy="428" rx="96" ry="17" fill="#000" opacity="0.42" filter="url(#floorBlur)"/>
-
-            <g class="bb-float">
-              <g class="bb-antenna">
-                <path d="M180 104 L180 70" stroke="#cfd9e6" stroke-width="8" stroke-linecap="round"/>
-                <circle class="bb-orb-halo" cx="180" cy="52" r="26" fill="url(#orbGrad)" opacity="0.35" filter="url(#softGlow)"/>
-                <circle class="bb-orb" cx="180" cy="52" r="15" fill="url(#orbGrad)"/>
-              </g>
-
-              <g class="bb-head">
-                <rect x="70" y="98" width="220" height="172" rx="66" fill="url(#shellGrad)" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
-                <ellipse cx="150" cy="128" rx="58" ry="20" fill="#ffffff" opacity="0.5"/>
-                <rect x="58" y="168" width="12" height="56" rx="6" fill="#c2cedd"/>
-                <rect x="290" y="168" width="12" height="56" rx="6" fill="#c2cedd"/>
-                <rect x="96" y="124" width="168" height="128" rx="46" fill="url(#screenGrad)" stroke="rgba(70,255,208,0.28)" stroke-width="2.5"/>
-                <ellipse cx="180" cy="188" rx="84" ry="62" fill="url(#screenGlow)"/>
-                <g class="bb-eyes">
-                  <rect class="eye eye-l" x="131" y="160" width="34" height="42" rx="17" fill="#a9ffe8" filter="url(#tinyGlow)"/>
-                  <rect class="eye eye-r" x="195" y="160" width="34" height="42" rx="17" fill="#a9ffe8" filter="url(#tinyGlow)"/>
-                </g>
-                <path class="bb-mouth" d="M167 216 Q180 229 193 216" stroke="#7ef0d0" stroke-width="3.4" fill="none" stroke-linecap="round" opacity="0.85"/>
-                <circle class="bb-cheek cheek-l" cx="128" cy="212" r="5" fill="#46ffd0" opacity="0.28"/>
-                <circle class="bb-cheek cheek-r" cx="232" cy="212" r="5" fill="#46ffd0" opacity="0.28"/>
-              </g>
-
-              <g class="bb-torso">
-                <rect x="116" y="282" width="128" height="108" rx="42" fill="url(#torsoGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
-                <circle class="bb-lamp" cx="180" cy="326" r="10" fill="#7ef0d0" filter="url(#tinyGlow)"/>
-                <circle class="bb-lamp-core" cx="180" cy="326" r="4.5" fill="#e9fffa"/>
-                <g stroke="#aebccd" stroke-width="3.2" stroke-linecap="round" opacity="0.75">
-                  <path d="M150 352 H210"/>
-                  <path d="M158 362 H202"/>
-                </g>
-              </g>
-
-              <g class="bb-arm arm-l">
-                <rect x="66" y="298" width="34" height="92" rx="17" fill="url(#shellGrad)" stroke="rgba(255,255,255,0.35)" stroke-width="1.6"/>
-              </g>
-              <g class="bb-arm arm-r">
-                <rect x="260" y="298" width="34" height="92" rx="17" fill="url(#shellGrad)" stroke="rgba(255,255,255,0.35)" stroke-width="1.6"/>
-              </g>
-
-              <g class="bb-feet">
-                <rect x="126" y="384" width="48" height="24" rx="12" fill="#c9d5e3"/>
-                <rect x="186" y="384" width="48" height="24" rx="12" fill="#c9d5e3"/>
-              </g>
-            </g>
-
-            <g class="zzz" aria-hidden="true">
-              <text class="z z1" x="286" y="104" font-size="34" fill="#bfefff" font-family="Segoe UI, sans-serif">z</text>
-              <text class="z z2" x="308" y="74" font-size="44" fill="#bfefff" font-family="Segoe UI, sans-serif">Z</text>
-              <text class="z z3" x="336" y="44" font-size="54" fill="#bfefff" font-family="Segoe UI, sans-serif">Z</text>
-            </g>
-          </svg>
+        <div class="bb-pair" id="bbPair">
+          <div class="bangboo bangboo-racer" id="bangbooRacer"></div>
+          <div class="bangboo bangboo-shark" id="bangbooShark"></div>
         </div>
         <div class="sign" id="sign">
           <span class="sign-time" id="signTime">09:41</span>
@@ -156,7 +60,6 @@
         </div>
       </div>
     </section>
-
     <section class="right">
       <div class="panel" id="schedulePanel">
         <header class="panel-head">
@@ -191,6 +94,8 @@
     <span class="source" id="source">天气 · Open-Meteo ｜ 日程 · 浮光待办</span>
   </footer>
 
+  <script src="mascots.js"></script>
   <script src="scene.js"></script>
 </body>
 </html>
+
