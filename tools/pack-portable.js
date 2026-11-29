@@ -76,6 +76,35 @@ for (const entry of APP_FILES) {
   fs.cpSync(source, path.join(appDir, entry), { recursive: true });
 }
 
+// 4b. mascot images are copyrighted character art: only the author's private
+// build may include them. Public builds ship the placeholder board instead.
+const mascotDir = path.join(appDir, 'src', 'renderer', 'assets', 'mascots');
+const withMascots = args['with-mascots'] === 'true';
+if (fs.existsSync(mascotDir)) {
+  const images = fs.readdirSync(mascotDir).filter((name) => /\.(webp|png|jpe?g)$/i.test(name));
+  if (!withMascots) {
+    for (const name of images) fs.rmSync(path.join(mascotDir, name));
+    console.log(`  mascot images removed for public build (${images.length})`);
+  } else {
+    console.log(`  mascot images included: ${images.join(', ')}`);
+  }
+}
+
+// 4c. Windows permissions: a Low-integrity parent folder makes Chromium crash
+// before any of our code runs, so raise the folder to Medium after copying.
+function fixPermissions() {
+  if (process.platform !== 'win32') return;
+  const who = `${process.env.USERDOMAIN || ''}\\${process.env.USERNAME || ''}`;
+  const { execFileSync } = require('child_process');
+  try {
+    execFileSync('icacls', [outDir, '/grant', `${who}:(OI)(CI)F`, '/T', '/C'], { stdio: 'ignore' });
+    execFileSync('icacls', [outDir, '/setintegritylevel', '(OI)(CI)Medium', '/T', '/C'], { stdio: 'ignore' });
+    console.log('  permissions fixed (full control + Medium integrity)');
+  } catch (error) {
+    console.warn('  could not fix folder permissions:', error.message);
+  }
+}
+
 // 5. icon + version strings (resedit is pure JS, loaded through its async CJS shim)
 async function patchExe() {
   try {
@@ -127,14 +156,15 @@ async function patchExe() {
 // 6. readme for the portable folder + sanity checks, after the async patch
 async function finish() {
   await patchExe();
+  fixPermissions();
 
 const guide = `邦布屏保 v${version} · 使用说明
 ========================
 
 启动
-  双击本文件夹里的 ${EXE_NAME}.exe。
-  第一次运行会直接预览一次屏保，动一下鼠标就退出，之后缩在右下角托盘里。
-  托盘单击 = 立即预览屏保；Ctrl + Alt + B 也可以。
+  双击本文件夹里的 ${EXE_NAME}.exe：会立刻预览一次屏保，动一下鼠标就退出，
+  之后缩在右下角托盘里（可能在 ^ 里）。托盘单击 = 再预览一次；Ctrl + Alt + B 也可以。
+  想一开机就挂着：托盘 →「开机自启」，登录后只驻留托盘、不弹窗。
 
 设置
   右键托盘图标 →「设置…」。
@@ -151,9 +181,21 @@ const guide = `邦布屏保 v${version} · 使用说明
   自动填进空隙，每 90 分钟插 10 分钟休息；装不下的会写成"未排入 N 项"。
   在设置里可以改「计划排到几点」和「没写用时的任务按多久排」。
 
-中间的两只邦布
-  飚速布和鲨牙布就是两张透明贴图，只做果冻式压扁/拉长。想换图：
-  替换 resources\app\src\renderer\assets\mascots\*.webp 即可（保持宽高比更好看）。
+中间的两只邦布（默认不带图）
+  两张贴图是《绝区零》的角色，版权归米哈游，所以发布版里不带图，界面会显示
+  YOUR BANGBOO 占位框。想显示，请放你自己有权使用的图片到：
+    resources\app\src\renderer\assets\mascots\racer.webp
+    resources\app\src\renderer\assets\mascots\shark.webp
+  带透明背景的 WebP/PNG 都行，竖版更好看。详细说明见同目录 README.md。
+
+双击没反应？
+  1) 先看 %APPDATA%\FuguangScreensaver\app.log 有没有内容；
+     完全没有这个目录 = 程序在启动前就被系统挡住了。
+  2) 常见原因是文件夹被标成了 Low 完整性级别（Chromium 会直接崩）。
+     在本程序所在目录打开 PowerShell 运行：
+       powershell -NoProfile -ExecutionPolicy Bypass -File tools\fix-permissions.ps1 -Path .
+     然后重新双击。
+  3) 如果被杀软/SmartScreen 拦了，点「更多信息 → 仍要运行」。
 
 天气
   Open-Meteo（免费、无需 key），默认北京·中关村。

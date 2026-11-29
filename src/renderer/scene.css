@@ -526,6 +526,29 @@ body {
   animation: jelly-racer 5.6s cubic-bezier(0.42, 0, 0.5, 1) infinite;
 }
 
+.mascot img.missing {
+  display: none;
+}
+
+.mascot-missing {
+  display: none;
+  width: clamp(120px, 20vmin, 260px);
+  height: clamp(150px, 26vmin, 330px);
+  border: 1px dashed rgba(216, 250, 0, 0.5);
+  background: rgba(216, 250, 0, 0.05);
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 1.2vmin, 14px);
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+  text-align: center;
+  place-items: center;
+}
+
+.mascot:has(img.missing) .mascot-missing {
+  display: grid;
+}
+
 .mascot.shark {
   margin-left: -3.4vmin;
   margin-bottom: 1.6vmin;

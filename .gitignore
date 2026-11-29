@@ -20,3 +20,6 @@ pack.log
 
 # test/main.test.js drives src/main.js against this fake electron module
 !test/mocks/node_modules/
+
+# the reference mascot images are not redistributed (see src/renderer/assets/mascots/README.md)
+src/renderer/assets/mascots/*.webp

@@ -882,14 +882,10 @@ async function boot() {
   startIdleWatcher();
 
   if (!START_HIDDEN && !SCREENSAVER_MODE && !CAPTURE_MODE && !CONFIG_MODE) {
-    // A plain double click should feel like "the saver works": preview once.
-    // The tray app still needs an explicit first run, so only do this when the
-    // settings file did not exist yet (a fresh install).
-    const firstRun = !fs.existsSync(settingsFile);
-    if (firstRun) {
-      await delay(900);
-      showOverlay({ force: true });
-    }
+    // A plain double click should always feel like "the saver works": show it
+    // once, then fall back to the tray. Autostart passes --tray to skip this.
+    await delay(900);
+    showOverlay({ force: true });
   }
 
   if (CONFIG_MODE) {

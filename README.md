@@ -109,9 +109,29 @@ fuguang-screensaver/
 
 ## 关于图片与版权
 
-两只邦布是《绝区零》的角色。仓库里的 `src/renderer/assets/mascots/*.webp` 是**由你（使用者）提供的图片**，只做了白底抠除和压缩，用于个人屏幕保护；角色版权归米哈游所有，不随 MIT 许可一起授权。公开分发、商用前请自行替换成自己画的图或移除。
+两只邦布是《绝区零》的角色，**版权归米哈游（miHoYo / HoYoverse）所有**。
 
-代码本身 MIT，随便改：造型想换、顺序规则想调，改 `tools/make-mascots.py`、`src/plan.js` 或 `src/renderer/scene.css` 即可。
+- 仓库和 Release **不分发角色原图**：`src/renderer/assets/mascots/*.webp` 被 `.gitignore` 排除，打包时默认也会删掉；
+- 截图里能看到它们，是因为作者本机放了自己的图 —— **作者版本只作为效果参考**；
+- 下载者想看到邦布，请用**你自己有权使用的图片**放到 `src/renderer/assets/mascots/`（`racer.webp` / `shark.webp`，带透明通道的 WebP/PNG 都行）；没放图时会显示 `YOUR BANGBOO` 占位框，不会报错；
+- 作者本人打私有包时才用 `node tools/pack-portable.js --out "..\邦布屏保" --with-mascots` 带上自己的图。
+
+代码本身 MIT，随便改；角色形象不随 MIT 授权。
+
+## 双击没反应？屏幕没东西？
+
+先看 `%APPDATA%\FuguangScreensaver\app.log`：
+
+- **连这个目录都没有** → 程序在跑我们的代码之前就被挡住了。最常见的原因是程序所在文件夹（或它的上级）被标成了 **Low 完整性级别**，Chromium 会直接崩（0xc0000409 / 0x80000003）。在本程序目录运行一次：
+
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File tools\fix-permissions.ps1 -Path .
+  ```
+
+  打包脚本 `tools/pack-portable.js` 现在也会自动做这一步。
+
+- **日志里有 `ready`，但屏幕没反应** → 正常，它在托盘里（可能藏在 `^` 里）。双击 exe 会先预览一次屏保；之后用托盘单击或 `Ctrl + Alt + B`。
+- **锁屏（Win + L）后看不到** → 这条做不到：Windows 的登录/锁屏界面不允许第三方覆盖。它做的是"待机（空闲）后全屏覆盖"，或者注册成系统屏保交给 Windows 调用。
 
 ## 已知限制
 

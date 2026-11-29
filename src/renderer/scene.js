@@ -440,7 +440,16 @@ function startStandalone() {
 // ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
+function watchMascotImages() {
+  for (const img of document.querySelectorAll('.mascot img')) {
+    const mark = () => img.classList.add('missing');
+    if (img.complete && img.naturalWidth === 0) mark();
+    img.addEventListener('error', mark);
+  }
+}
+
 function boot() {
+  watchMascotImages();
   const params = new URLSearchParams(window.location.search);
   state.role = params.get('role') === 'secondary' ? 'secondary' : 'primary';
   document.body.dataset.role = state.role;
