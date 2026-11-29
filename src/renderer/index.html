@@ -7,95 +7,124 @@
   <link rel="stylesheet" href="scene.css">
 </head>
 <body data-role="primary" data-mood="awake">
-  <div class="backdrop" id="backdrop">
-    <div class="aurora aurora-a"></div>
-    <div class="aurora aurora-b"></div>
-    <div class="aurora aurora-c"></div>
-    <canvas class="stars" id="stars" aria-hidden="true"></canvas>
-    <div class="horizon"></div>
-    <div class="vignette"></div>
-    <div class="grain"></div>
+  <div class="bg">
+    <div class="bg-dots"></div>
+    <div class="bg-stripes"></div>
+    <div class="bg-word">BANGBOO</div>
+    <div class="bg-slash"></div>
+    <div class="bg-lime"></div>
+    <div class="bg-scan"></div>
+    <div class="bg-vignette"></div>
   </div>
 
-  <main class="layout">
-    <section class="left">
-      <div class="clock">
-        <span id="clockMain">09:41</span><span class="clock-seconds" id="clockSeconds">:07</span>
+  <div class="stage">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-cn">邦布屏保</span>
+        <span class="brand-en">// BANGBOO SCREEN SAVER</span>
+        <span class="brand-ver" id="version">v1.2.0</span>
       </div>
-      <div class="dateline">
-        <span id="dateText">2026年11月28日</span>
-        <i class="sep"></i>
-        <span id="weekdayText">星期五</span>
-        <i class="sep"></i>
-        <span id="periodText">上午</span>
+      <div class="top-right">
+        <span class="hint" id="hint">按任意键唤醒</span>
+        <span class="top-sep">/</span>
+        <span class="mono" id="topDate">2026.11.29 SAT</span>
       </div>
+    </header>
 
-      <div class="weather" id="weatherBlock">
-        <div class="weather-main">
-          <div class="weather-icon" id="weatherIcon"></div>
-          <div class="weather-temp" id="weatherTemp">--°</div>
-          <div class="weather-story">
-            <div class="weather-label" id="weatherLabel">正在获取天气</div>
-            <div class="weather-range" id="weatherRange">— / —</div>
+    <main class="grid">
+      <section class="left">
+        <div class="time-wrap">
+          <span class="label">// TIME.NOW</span>
+          <div class="clock">
+            <span id="clockHour">09</span><span class="colon">:</span><span id="clockMinute">41</span><span class="clock-sec" id="clockSeconds">07</span>
+          </div>
+          <div class="date-line">
+            <span id="dateText">2026.11.29</span>
+            <span class="slash">/</span>
+            <span id="weekdayText">SAT</span>
+            <span class="slash">/</span>
+            <span id="periodText">上午</span>
           </div>
         </div>
-        <div class="weather-hours" id="weatherHours"></div>
-        <div class="weather-meta" id="weatherMeta"></div>
-      </div>
-    </section>
 
-    <section class="mascot">
-      <div class="mascot-stage">
-        <div class="floor-glow"></div>
-        <div class="bb-pair" id="bbPair">
-          <div class="bangboo bangboo-racer" id="bangbooRacer"></div>
-          <div class="bangboo bangboo-shark" id="bangbooShark"></div>
+        <div class="stats">
+          <div class="stat"><b id="statTasks">0</b><span>已排任务 / TASKS</span></div>
+          <div class="stat"><b id="statFocus">0h00</b><span>专注时长 / FOCUS</span></div>
         </div>
-        <div class="sign" id="sign">
-          <span class="sign-time" id="signTime">09:41</span>
-          <span class="sign-body">
-            <span class="sign-title" id="signTitle">日程标题</span>
-            <span class="sign-meta" id="signMeta"></span>
-          </span>
-        </div>
-      </div>
-    </section>
-    <section class="right">
-      <div class="panel" id="schedulePanel">
-        <header class="panel-head">
-          <h2>今天</h2>
-          <span class="panel-count" id="scheduleCount">0 件事</span>
-        </header>
-        <ul class="timeline" id="timeline"></ul>
-        <div class="empty" id="scheduleEmpty">
-          <div class="empty-mark">◌</div>
-          <div class="empty-title">今天没有日程</div>
-          <div class="empty-note" id="scheduleEmptyNote">浮光待办里还没有安排</div>
-        </div>
-      </div>
 
-      <div class="panel panel-secondary" id="todoPanel">
-        <header class="panel-head">
-          <h2>今日待办</h2>
-          <span class="panel-count" id="todoCount">0 项</span>
-        </header>
-        <ul class="tasks" id="tasks"></ul>
-        <div class="empty compact" id="tasksEmpty">
-          <div class="empty-title">今天的待办都清空了</div>
+        <div class="weather-card" id="weatherCard">
+          <div class="weather-head">
+            <span class="label">// WEATHER</span>
+            <span class="weather-city" id="weatherCity">北京·中关村</span>
+          </div>
+          <div class="weather-main">
+            <span class="weather-icon" id="weatherIcon"></span>
+            <span class="weather-temp" id="weatherTemp">--°</span>
+            <span class="weather-info">
+              <b id="weatherLabel">正在获取</b>
+              <small id="weatherRange">高 -- 低 --</small>
+            </span>
+          </div>
+          <div class="weather-hours" id="weatherHours"></div>
+          <div class="weather-meta" id="weatherMeta"></div>
         </div>
-        <div class="habits" id="habits"></div>
+      </section>
+
+      <section class="center">
+        <div class="mascot-stage">
+          <div class="burst"></div>
+
+          <div class="pair" id="pair">
+            <div class="bubble" id="bubble">
+              <span class="bubble-tag" id="bubbleTag">NEXT</span>
+              <span class="bubble-text" id="bubbleText">14:00 小组汇报</span>
+              <i class="bubble-tail"></i>
+            </div>
+            <div class="mascot racer">
+              <span class="shadow"></span>
+              <img src="assets/mascots/racer.webp" alt="飚速布" draggable="false">
+            </div>
+            <div class="mascot shark">
+              <span class="shadow"></span>
+              <img src="assets/mascots/shark.webp" alt="鲨牙布" draggable="false">
+            </div>
+          </div>
+          <div class="zzz" id="zzz" aria-hidden="true"><b>z</b><b>Z</b><b>Z</b></div>
+          <div class="hazard"></div>
+        </div>
+      </section>
+
+      <section class="right">
+        <div class="panel timetable">
+          <header class="panel-head">
+            <span class="label">// TODAY.PLAN</span>
+            <span class="auto-chip">AUTO</span>
+          </header>
+          <div class="panel-sub">
+            <span id="planDate">2026.11.29</span>
+            <span class="dot">·</span>
+            <span id="planMeta">已排 0 项</span>
+          </div>
+          <ol class="rows" id="rows"></ol>
+          <div class="panel-empty" id="planEmpty">
+            <span class="empty-stamp">FREE</span>
+            <p>今天没有安排</p>
+          </div>
+          <footer class="panel-foot" id="planFoot"></footer>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <div class="tape"></div>
+      <div class="bottom-line">
+        <span class="mono dim" id="source">WEATHER / OPEN-METEO · PLAN / 浮光待办</span>
+        <span class="mono dim" id="footNote">AUTO ORDER · 90 MIN / BREAK</span>
       </div>
-    </section>
-  </main>
+    </footer>
+  </div>
 
-  <footer class="foot">
-    <span class="hint" id="hint">按任意键唤醒</span>
-    <span class="foot-dot"></span>
-    <span class="source" id="source">天气 · Open-Meteo ｜ 日程 · 浮光待办</span>
-  </footer>
-
-  <script src="mascots.js"></script>
+  <script src="../plan.js"></script>
   <script src="scene.js"></script>
 </body>
 </html>
-

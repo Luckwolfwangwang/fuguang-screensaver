@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 let info = {
   settings: {},
   cityPresets: [],
-  version: '1.1.0',
+  version: '1.2.0',
   screensaverInstalled: false,
   weather: null,
 };
@@ -107,6 +107,9 @@ function populate() {
   renderCities();
   renderScreensaver();
   renderWeatherNote();
+
+  $('planEnd').value = settings.planEnd || '22:00';
+  $('defaultTaskMinutes').value = String(settings.defaultTaskMinutes || 30);
 }
 
 function bind() {
@@ -145,8 +148,7 @@ function bind() {
     save({ startAtLogin: enabled }, enabled ? '登录后自动驻留托盘' : '已取消开机自启');
   });
 
-  $('citySelect').addEventListener('change', async () => {
-    const value = $('citySelect').value;
+  $('citySelect').addEventListener('change', async () => {    const value = $('citySelect').value;
     if (value === '__custom') {
       $('customCity').hidden = false;
       return;
@@ -170,6 +172,17 @@ function bind() {
   };
   $('cityLat').addEventListener('change', applyCustom);
   $('cityLon').addEventListener('change', applyCustom);
+
+  $('planEnd').addEventListener('change', () => {
+    const value = $('planEnd').value || '22:00';
+    save({ planEnd: value }, `时间表排到 ${value}`);
+  });
+
+  $('defaultTaskMinutes').addEventListener('change', () => {
+    const minutes = Math.max(15, Math.min(120, Number($('defaultTaskMinutes').value) || 30));
+    $('defaultTaskMinutes').value = String(minutes);
+    save({ defaultTaskMinutes: minutes }, `没写用时的任务按 ${minutes} 分钟排`);
+  });
 
   $('weatherTestBtn').addEventListener('click', testWeather);
 
@@ -258,6 +271,8 @@ function demoBridge() {
     startAtLogin: false,
     screensaverInstalled: false,
     paused: false,
+    planEnd: '22:00',
+    defaultTaskMinutes: 30,
   };
   const presets = [
     { name: '北京·中关村', lat: 39.9836, lon: 116.3165 },
@@ -277,7 +292,7 @@ function demoBridge() {
       return {
         settings,
         cityPresets: presets,
-        version: '1.1.0',
+        version: '1.2.0',
         screensaverInstalled: false,
         screensaverPath: 'C:\\Users\\zbs\\AppData\\Local\\FuguangScreensaver\\FuguangScreensaver.scr',
         scrStubPresent: true,

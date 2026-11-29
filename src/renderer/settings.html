@@ -11,7 +11,8 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span class="brand-name">邦布屏保</span>
-      <span class="brand-ver" id="version">v1.0.0</span>
+      <span class="brand-en">// BANGBOO</span>
+      <span class="brand-ver" id="version">v1.2.0</span>
     </div>
     <div class="titlebar-actions">
       <button class="ghost-btn" id="previewBtn" type="button">立即预览</button>
@@ -45,6 +46,28 @@
           <small>关闭后只能用热键或托盘呼出</small>
         </div>
         <label class="switch"><input type="checkbox" id="autoStart"><span class="track"></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>今日计划</h2>
+      <div class="row">
+        <div class="row-label">
+          <span>计划排到几点</span>
+          <small>屏幕上的时间表只排到这个时间点</small>
+        </div>
+        <div class="row-control">
+          <input type="time" id="planEnd" value="22:00">
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-label">
+          <span>没写用时的任务按多久排</span>
+          <small>15–120 分钟，默认 30</small>
+        </div>
+        <div class="row-control">
+          <input type="number" id="defaultTaskMinutes" min="15" max="120" step="5" value="30">
+        </div>
       </div>
     </section>
 
@@ -161,7 +184,7 @@
 
     <section class="card about">
       <h2>关于</h2>
-      <p>邦布屏保 v<span id="aboutVersion">1.0.0</span> · MIT · 原创矢量邦布，未使用任何游戏素材。</p>
+      <p>邦布屏保 v<span id="aboutVersion">1.2.0</span> · MIT · 原创矢量邦布，未使用任何游戏素材。</p>
       <p class="muted">日程只读取浮光待办的数据文件，不会修改它；天气请求只带坐标，不上传任何个人信息。</p>
     </section>
   </main>

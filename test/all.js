@@ -7,4 +7,5 @@
 require('./schedule.test');
 require('./weather.test');
 require('./settings.test');
+require('./plan.test');
 require('./main.test');

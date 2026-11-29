@@ -24,6 +24,7 @@ const { execFile } = require('child_process');
 
 const Schedule = require('./schedule');
 const Weather = require('./weather');
+const Plan = require('./plan');
 const { SettingsStore, CITY_PRESETS } = require('./settings');
 
 const ROOT = path.join(__dirname, '..');
@@ -188,22 +189,32 @@ function displaySettings() {
     idleMinutes: settings.idleMinutes,
     primaryOnly: settings.primaryOnly,
     paused: settings.paused,
+    planEnd: settings.planEnd,
+    defaultTaskMinutes: settings.defaultTaskMinutes,
   };
 }
 
 // ---------------------------------------------------------------------------
 // Data
 // ---------------------------------------------------------------------------
+function withPlan(schedule, now = new Date()) {
+  const plan = Plan.buildPlan(schedule, now, {
+    workdayEnd: (settings && settings.planEnd) || '22:00',
+    defaultTaskMinutes: (settings && settings.defaultTaskMinutes) || 30,
+  });
+  return { ...schedule, plan };
+}
+
 async function readSchedule(now = new Date()) {
   const file = todoDataFile();
   try {
     const raw = await fs.promises.readFile(file, 'utf8');
     const parsed = JSON.parse(raw);
     const schedule = Schedule.buildSchedule(parsed, now);
-    return schedule;
+    return withPlan(schedule, now);
   } catch (error) {
     if (error && error.code !== 'ENOENT') log('todo data unreadable:', error.message);
-    return Schedule.buildSchedule(null, now);
+    return withPlan(Schedule.buildSchedule(null, now), now);
   }
 }
 
@@ -235,7 +246,7 @@ async function refreshWeather(options = {}) {
 }
 
 function currentState() {
-  const schedule = lastSchedule || Schedule.buildSchedule(null, new Date());
+  const schedule = lastSchedule || withPlan(Schedule.buildSchedule(null, new Date()));
   return {
     now: new Date().toISOString(),
     version: VERSION,
@@ -760,7 +771,7 @@ async function runCapture() {
   await shoot('sleepy');
 
   // the empty state: no todo file yet
-  const emptySchedule = Schedule.buildSchedule(null, new Date());
+  const emptySchedule = withPlan(Schedule.buildSchedule(null, new Date()), new Date());
   lastSchedule = emptySchedule;
   primary.webContents.send('ss:state', {
     ...currentState(),

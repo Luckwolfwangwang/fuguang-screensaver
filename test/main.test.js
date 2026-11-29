@@ -101,6 +101,10 @@ test('idle input raises a full-screen overlay on every display', async () => {
   assert.equal(payload.schedule.tasks.length, 1);
   assert.equal(payload.todoReadable, true);
   assert.equal(typeof payload.now, 'string');
+  assert.ok(payload.schedule.plan, 'the auto timetable is attached');
+  assert.equal(payload.schedule.plan.items[0].kind, 'task');
+  assert.equal(payload.schedule.plan.stats.totalTaskCount, 1);
+  assert.ok(payload.schedule.plan.workdayEnd.match(/^\d{2}:\d{2}$/));
 });
 
 test('user activity hides the overlay again', async () => {

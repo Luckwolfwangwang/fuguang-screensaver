@@ -46,6 +46,8 @@ const DEFAULTS = {
   showSeconds: true,
   reduceMotion: false,
   dimFactor: 0.86,
+  planEnd: '22:00',
+  defaultTaskMinutes: 30,
   startAtLogin: false,
   screensaverInstalled: false,
   paused: false,
@@ -79,6 +81,9 @@ function sanitize(patch, base = DEFAULTS) {
   next.idleMinutes = clampNumber(next.idleMinutes, 1, 120, DEFAULTS.idleMinutes);
   next.idleMinutes = Math.round(next.idleMinutes);
   next.dimFactor = clampNumber(next.dimFactor, 0.4, 1, DEFAULTS.dimFactor);
+  next.planEnd = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(next.planEnd || '')) ? String(next.planEnd) : DEFAULTS.planEnd;
+  next.defaultTaskMinutes = clampNumber(next.defaultTaskMinutes, 15, 120, DEFAULTS.defaultTaskMinutes);
+  next.defaultTaskMinutes = Math.round(next.defaultTaskMinutes);
   for (const key of ['primaryOnly', 'showWeather', 'showSchedule', 'showTasks', 'showHabits', 'showSeconds', 'reduceMotion', 'startAtLogin', 'screensaverInstalled', 'paused']) {
     next[key] = Boolean(next[key]);
   }
