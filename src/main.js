@@ -417,6 +417,11 @@ async function showOverlay(options = {}) {
     });
     for (const { win } of windows) {
       if (win.isDestroyed()) continue;
+      try {
+        win.webContents.send('ss:arm');
+      } catch {
+        /* a reloading window can miss this; the renderer also arms on load */
+      }
       win.show();
       try {
         win.moveTop();
@@ -437,6 +442,7 @@ async function showOverlay(options = {}) {
 }
 
 function hideOverlay(options = {}) {
+  if (!overlayVisible) return;
   overlayVisible = false;
   stopDataTimer();
   for (const win of overlayWindows.values()) {

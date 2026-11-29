@@ -311,17 +311,23 @@ function applyState(payload) {
 // ---------------------------------------------------------------------------
 // "User is back" detection
 // ---------------------------------------------------------------------------
+let armOverlay = () => {};
+
 function bindWake() {
-  let armed = false;
+  // The overlay window is reused between shows, so the "ignore the input that
+  // opened it" window has to be re-armed on every show by the main process.
+  let armedUntil = Date.now() + 1400;
   let origin = null;
 
-  setTimeout(() => {
-    armed = true;
+  const arm = () => {
+    armedUntil = Date.now() + 1400;
     origin = null;
-  }, 1100);
+  };
+  armOverlay = arm;
+  arm();
 
   const wake = (event) => {
-    if (!armed) return;
+    if (Date.now() < armedUntil) return;
     if (event && event.type === 'mousemove') {
       if (!origin) {
         origin = { x: event.screenX, y: event.screenY };
@@ -384,7 +390,7 @@ function demoState() {
 
   return {
     now: date.toISOString(),
-    version: '1.2.2',
+    version: '1.2.3',
     todoReadable: true,
     schedule,
     weather: {
@@ -469,6 +475,7 @@ function boot() {
     window.fuguang.onState(applyState);
     window.fuguang.ready();
     bindWake();
+    if (window.fuguang.onArm) window.fuguang.onArm(() => armOverlay());
   } else {
     startStandalone();
   }

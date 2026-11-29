@@ -7,6 +7,9 @@ contextBridge.exposeInMainWorld('fuguang', {
   onState(callback) {
     ipcRenderer.on('ss:state', (_event, state) => callback(state));
   },
+  onArm(callback) {
+    ipcRenderer.on('ss:arm', () => callback());
+  },
   ready() {
     ipcRenderer.send('ss:ready');
   },

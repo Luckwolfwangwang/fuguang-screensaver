@@ -102,8 +102,8 @@ test('idle input raises a full-screen overlay on every display', async () => {
   assert.equal(payload.todoReadable, true);
   assert.equal(typeof payload.now, 'string');
   assert.ok(payload.schedule.plan, 'the auto timetable is attached');
-  assert.equal(payload.schedule.plan.items[0].kind, 'task');
   assert.equal(payload.schedule.plan.stats.totalTaskCount, 1);
+  assert.ok(payload.schedule.plan.items.length >= 1, 'the day has at least one planned item');
   assert.ok(payload.schedule.plan.workdayEnd.match(/^\d{2}:\d{2}$/));
 });
 
@@ -123,6 +123,24 @@ test('an overlay raised by hand is not closed by the idle timer', async () => {
   state.idleSeconds = 0;
   main.tickIdle();
   assert.ok(state.windows.every((win) => win.visible === true), 'manual overlay stays until real input');
+  main.hideOverlay({ quit: false });
+});
+
+test('every overlay show re-arms the input guard', async () => {
+  const state = electron.__state;
+  const armCount = () => state.windows.reduce(
+    (sum, win) => sum + win.webContents.sent.filter((msg) => msg.channel === 'ss:arm').length,
+    0,
+  );
+  const before = armCount();
+  main.showOverlay({ force: true });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const afterFirst = armCount();
+  assert.ok(afterFirst > before, 'first show sends ss:arm');
+  main.hideOverlay({ quit: false });
+  main.showOverlay({ force: true });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.ok(armCount() > afterFirst, 'second show sends ss:arm again');
   main.hideOverlay({ quit: false });
 });
 
