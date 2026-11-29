@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 let info = {
   settings: {},
   cityPresets: [],
-  version: '1.2.3',
+  version: '1.2.4',
   screensaverInstalled: false,
   weather: null,
 };
@@ -292,7 +292,7 @@ function demoBridge() {
       return {
         settings,
         cityPresets: presets,
-        version: '1.2.3',
+        version: '1.2.4',
         screensaverInstalled: false,
         screensaverPath: 'C:\\Users\\zbs\\AppData\\Local\\FuguangScreensaver\\FuguangScreensaver.scr',
         scrStubPresent: true,

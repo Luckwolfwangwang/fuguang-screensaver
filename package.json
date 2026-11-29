@@ -1,7 +1,7 @@
 {
   "name": "fuguang-screensaver",
   "productName": "邦布屏保",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "private": true,
   "description": "Bangboo screensaver - a glass full-screen clock with weather and today's schedule",
   "main": "src/main.js",
@@ -34,7 +34,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node test/all.js",
-    "package": "electron-packager . \"邦布屏保\" --platform=win32 --arch=x64 --out=release --overwrite --icon=assets/icon.ico --executable-name=FuguangScreensaver --app-version=1.2.3 --ignore=\"^/release($|/)\" --ignore=\"^/tools($|/)\" --ignore=\"^/test($|/)\" --ignore=\"^/docs($|/)\" --ignore=\"^/scripts($|/)\" --ignore=\"^/node_modules($|/)\" --ignore=\"^/\\.npm-cache($|/)\" --ignore=\"^/\\.electron-zip($|/)\" --ignore=\"^/\\.capture-data($|/)\" --ignore=\"^/\\.capture-todo($|/)\" --ignore=\"^/\\.verify($|/)\" --ignore=\"^/\\.gitignore$\" --ignore=\"^/\\.gitattributes$\" --ignore=\"^/README\\.md$\" --ignore=\"^/CHANGELOG\\.md$\" --ignore=\"^/package-lock\\.json$\" --ignore=\"^/debug\\.log$\"",
+    "package": "electron-packager . \"邦布屏保\" --platform=win32 --arch=x64 --out=release --overwrite --icon=assets/icon.ico --executable-name=FuguangScreensaver --app-version=1.2.4 --ignore=\"^/release($|/)\" --ignore=\"^/tools($|/)\" --ignore=\"^/test($|/)\" --ignore=\"^/docs($|/)\" --ignore=\"^/scripts($|/)\" --ignore=\"^/node_modules($|/)\" --ignore=\"^/\\.npm-cache($|/)\" --ignore=\"^/\\.electron-zip($|/)\" --ignore=\"^/\\.capture-data($|/)\" --ignore=\"^/\\.capture-todo($|/)\" --ignore=\"^/\\.verify($|/)\" --ignore=\"^/\\.gitignore$\" --ignore=\"^/\\.gitattributes$\" --ignore=\"^/README\\.md$\" --ignore=\"^/CHANGELOG\\.md$\" --ignore=\"^/package-lock\\.json$\" --ignore=\"^/debug\\.log$\"",
     "icon": "python tools/make-mascots.py",
     "scr": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/make-scr.ps1",
     "capture": "node scripts/capture.js"

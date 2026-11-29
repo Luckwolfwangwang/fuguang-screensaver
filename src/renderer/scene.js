@@ -207,6 +207,23 @@ function planRow(item) {
   </li>`;
 }
 
+function unscheduledRow(task, index) {
+  const chips = [];
+  if (task.quadrant) chips.push(`<i class="chip q${task.quadrant}">Q${task.quadrant}</i>`);
+  if (task.carriedDays > 0) chips.push(`<i class="chip late">顺延 ${task.carriedDays} 天</i>`);
+  chips.push('<i class="chip">未排入</i>');
+  return `<li class="row kind-task st-later is-late">
+    <span class="row-order">${pad2(index + 1)}</span>
+    <span class="row-time">—<small>未排入</small></span>
+    <span class="row-dot"><i style="background:${QUADRANT_COLORS[task.quadrant] || 'var(--q4)'}"></i></span>
+    <span class="row-body">
+      <span class="row-title">${esc(task.title)}</span>
+      <span class="row-chips">${chips.join('')}</span>
+    </span>
+    <span class="row-min">${task.minutes}m</span>
+  </li>`;
+}
+
 function renderPlan() {
   const settings = state.settings || {};
   const schedule = state.schedule;
@@ -225,27 +242,37 @@ function renderPlan() {
   }
 
   const items = plan.items || [];
-  $('planMeta').textContent = items.length
-    ? `已排 ${plan.stats.taskCount} 项 · 专注 ${Math.floor(plan.stats.scheduledMinutes / 60)}h${pad2(plan.stats.scheduledMinutes % 60)}m`
-    : '空闲日';
+  const unscheduled = plan.unscheduled || [];
+  const pending = plan.stats.taskCount + unscheduled.length;
 
-  $('statTasks').textContent = String(plan.stats.taskCount);
+  $('statTasks').textContent = String(pending);
   const focus = plan.stats.scheduledMinutes;
   $('statFocus').textContent = `${Math.floor(focus / 60)}h${pad2(focus % 60)}`;
 
   const visible = items.slice(0, MAX_ROWS);
-  $('rows').innerHTML = visible.map(planRow).join('');
-  $('planEmpty').classList.toggle('on', !items.length);
+  const extra = unscheduled.slice(0, Math.max(0, MAX_ROWS - visible.length));
+  const rowsHtml = visible.map(planRow).join('') + extra.map(unscheduledRow).join('');
+  $('rows').innerHTML = rowsHtml;
+  $('planEmpty').classList.toggle('on', !rowsHtml.length);
+
+  if (items.length) {
+    $('planMeta').textContent = `已排 ${plan.stats.taskCount} 项 · 专注 ${Math.floor(focus / 60)}h${pad2(focus % 60)}m`
+      + (unscheduled.length ? ` · 另 ${unscheduled.length} 项未排入` : '');
+  } else if (unscheduled.length) {
+    $('planMeta').textContent = `已过 ${plan.workdayEnd} · 待办 ${unscheduled.length} 项待安排`;
+  } else {
+    $('planMeta').textContent = '空闲日';
+  }
 
   const notes = [];
-  if (plan.stats.unscheduledCount) {
-    const titles = plan.unscheduled.slice(0, 2).map((task) => task.title).join('、');
-    notes.push(`<b>未排入 ${plan.stats.unscheduledCount} 项</b> · ${esc(titles)}${plan.unscheduled.length > 2 ? '…' : ''}`);
+  if (items.length && unscheduled.length) {
+    notes.push(`<b>${unscheduled.length} 项没排进时间表</b> · 时间不够或超出计划结束时间`);
+  } else if (!items.length && unscheduled.length) {
+    notes.push(`<b>今天的时间表已结束</b>（${plan.workdayEnd}），下面是还没做的 ${unscheduled.length} 项`);
   }
   if (items.length > MAX_ROWS) notes.push(`还有 ${items.length - MAX_ROWS} 项，等下一轮`);
-  if (plan.stats.firstTask) {
-    notes.push(`先做 <b>${esc(plan.stats.firstTask.title)}</b>`);
-  }
+  if (unscheduled.length > extra.length) notes.push(`另有 ${unscheduled.length - extra.length} 项未排入，下一屏再看`);
+  if (plan.stats.firstTask) notes.push(`先做 <b>${esc(plan.stats.firstTask.title)}</b>`);
   if (plan.stats.breaks) notes.push(`${plan.stats.breaks} 次休息已排好`);
   $('planFoot').innerHTML = notes.join('<br>');
 
@@ -294,6 +321,7 @@ function applyState(payload) {
   state.schedule = payload.schedule || null;
   state.weather = payload.weather || null;
 
+  if (payload.version) $('version').textContent = `v${payload.version}`;
   document.body.dataset.reduceMotion = state.settings.reduceMotion ? 'true' : 'false';
   document.documentElement.style.setProperty('--dim', String(state.settings.dimFactor || 0.9));
 
@@ -390,7 +418,7 @@ function demoState() {
 
   return {
     now: date.toISOString(),
-    version: '1.2.3',
+    version: '1.2.4',
     todoReadable: true,
     schedule,
     weather: {
@@ -431,6 +459,13 @@ function startStandalone() {
       tasks: [],
       plan: { items: [], unscheduled: [], stats: { taskCount: 0, totalTaskCount: 0, scheduledMinutes: 0, unscheduledCount: 0, breaks: 0, firstTask: null }, next: null, empty: true },
     };
+  }
+  if (params.get('late') === '1' && window.__PLAN) {
+    // preview the "after the plan end" state for screenshots
+    payload.schedule.plan = window.__PLAN.buildPlan(payload.schedule, new Date(), {
+      workdayEnd: '00:30',
+      defaultTaskMinutes: 30,
+    });
   }
   applyState(payload);
   if (params.get('freeze') === '1') {
