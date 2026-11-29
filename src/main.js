@@ -100,6 +100,9 @@ let settings = null;
 let overlayWindows = new Map(); // display id -> BrowserWindow
 let overlayVisible = false;
 let overlayBusy = false;
+// 'idle' = shown because the machine went idle (auto-hide on activity),
+// 'manual' = user asked for it (tray / hotkey / double-click) - only input hides it
+let overlayShownBy = 'manual';
 let lastShowAt = 0;
 let settingsWin = null;
 let tray = null;
@@ -385,6 +388,7 @@ async function showOverlay(options = {}) {
   if (quitting || overlayVisible || overlayBusy) return;
   if (screensaverBlocked() && !options.force) return;
   overlayBusy = true;
+  overlayShownBy = options.byIdle ? 'idle' : 'manual';
   try {
     const displays = settings.primaryOnly ? [screen.getPrimaryDisplay()] : screen.getAllDisplays();
     lastSchedule = await readSchedule(new Date());
@@ -465,19 +469,19 @@ function tickIdle() {
   }
   if (overlayVisible) {
     if (Date.now() - lastShowAt < 1800) return;
-    if (idleSeconds < 2) {
+    if (overlayShownBy === 'idle' && idleSeconds < 2) {
       hideOverlay();
       return;
     }
     return;
   }
   if (SCREENSAVER_MODE) {
-    if (!overlayBusy && !overlayVisible) showOverlay({ force: true });
+    if (!overlayBusy && !overlayVisible) showOverlay({ force: true, byIdle: idleSeconds >= 5 });
     return;
   }
   if (settings.paused) return;
   if (settingsWin && !settingsWin.isDestroyed() && settingsWin.isVisible()) return;
-  if (idleSeconds >= settings.idleMinutes * 60) showOverlay();
+  if (idleSeconds >= settings.idleMinutes * 60) showOverlay({ byIdle: true });
 }
 
 function startIdleWatcher() {
@@ -881,7 +885,7 @@ async function boot() {
   if (!SCREENSAVER_MODE) setupTray();
   startIdleWatcher();
 
-  if (!START_HIDDEN && !SCREENSAVER_MODE && !CAPTURE_MODE && !CONFIG_MODE) {
+  if (!START_HIDDEN && !SCREENSAVER_MODE && !CAPTURE_MODE && !CONFIG_MODE && !TEST_MODE) {
     // A plain double click should always feel like "the saver works": show it
     // once, then fall back to the tray. Autostart passes --tray to skip this.
     await delay(900);
@@ -894,7 +898,13 @@ async function boot() {
 
   if (SCREENSAVER_MODE) {
     await delay(120);
-    showOverlay({ force: true });
+    let idleAtLaunch = 0;
+    try {
+      idleAtLaunch = powerMonitor.getSystemIdleTime();
+    } catch {
+      idleAtLaunch = 0;
+    }
+    showOverlay({ force: true, byIdle: idleAtLaunch >= 5 });
   }
 
   if (!SCREENSAVER_MODE) {

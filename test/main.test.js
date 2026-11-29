@@ -115,6 +115,17 @@ test('user activity hides the overlay again', async () => {
   assert.ok(state.windows.every((win) => win.visible === false), 'windows hidden');
 });
 
+test('an overlay raised by hand is not closed by the idle timer', async () => {
+  const state = electron.__state;
+  main.showOverlay({ force: true });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await new Promise((resolve) => setTimeout(resolve, 1900));
+  state.idleSeconds = 0;
+  main.tickIdle();
+  assert.ok(state.windows.every((win) => win.visible === true), 'manual overlay stays until real input');
+  main.hideOverlay({ quit: false });
+});
+
 test('the settings IPC round-trips a change', async () => {
   const handler = electron.__state.ipcHandlers.get('settings:save');
   const result = await handler({}, { idleMinutes: 9 });
