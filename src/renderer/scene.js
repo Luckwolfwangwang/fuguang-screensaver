@@ -418,7 +418,7 @@ function demoState() {
 
   return {
     now: date.toISOString(),
-    version: '1.2.4',
+    version: '1.2.5',
     todoReadable: true,
     schedule,
     weather: {

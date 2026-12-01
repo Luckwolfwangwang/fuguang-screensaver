@@ -80,10 +80,17 @@ if (!hasLock) {
 } else {
   app.on('second-instance', (_event, commandLine) => {
     const flags = (Array.isArray(commandLine) ? commandLine : []).slice(1).map(String);
-    if (flags.some((value) => /^\/s$/i.test(value) || value === '--screensaver')) {
+    const isScreensaver = flags.some((value) => /^\/s$/i.test(value) || value === '--screensaver');
+    const isConfig = flags.some((value) => /^\/c/i.test(value) || value === '--config');
+    const isTray = flags.includes('--tray');
+    if (isScreensaver) {
       showOverlay({ force: true });
-    } else if (flags.some((value) => /^\/c/i.test(value) || value === '--config')) {
+    } else if (isConfig) {
       openSettings();
+    } else if (!isTray) {
+      // A desktop shortcut double click while the tray app is alive should still
+      // feel like "open the saver", not "nothing happened".
+      showOverlay({ force: true });
     }
   });
 }

@@ -144,6 +144,16 @@ test('every overlay show re-arms the input guard', async () => {
   main.hideOverlay({ quit: false });
 });
 
+test('a second launch (desktop shortcut) raises the preview', async () => {
+  const state = electron.__state;
+  const handler = state.appHandlers && state.appHandlers['second-instance'];
+  assert.ok(handler, 'second-instance handler registered');
+  handler({}, ['FuguangScreensaver.exe']);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.ok(state.windows.some((win) => win.visible === true), 'preview raised by the second launch');
+  main.hideOverlay({ quit: false });
+});
+
 test('the settings IPC round-trips a change', async () => {
   const handler = electron.__state.ipcHandlers.get('settings:save');
   const result = await handler({}, { idleMinutes: 9 });
