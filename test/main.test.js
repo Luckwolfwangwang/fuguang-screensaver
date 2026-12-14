@@ -28,6 +28,17 @@ delete process.env.FUGUANG_SCREENSAVER_DEMO;
 process.env.NODE_PATH = path.join(__dirname, 'mocks', 'node_modules');
 Module._initPaths();
 
+// NODE_PATH only helps when the project has no node_modules of its own. CI runs
+// `npm ci` first, so `require('electron')` would resolve to the real package
+// (which exports the binary path when loaded by plain Node) and main.js would
+// crash on `app.setName`. Intercept the request instead.
+const MOCK_ELECTRON = path.join(__dirname, 'mocks', 'node_modules', 'electron');
+const originalLoad = Module._load;
+Module._load = function loadElectronMock(request, parent, isMain) {
+  if (request === 'electron') return originalLoad.call(this, MOCK_ELECTRON, parent, isMain);
+  return originalLoad.call(this, request, parent, isMain);
+};
+
 const pad = (value) => String(value).padStart(2, '0');
 const today = (() => {
   const now = new Date();
